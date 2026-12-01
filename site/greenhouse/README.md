@@ -14,3 +14,6 @@
 两独立浏览器上下文真实 WebRTC 邀请/应答码交换成功，但 data channel 10秒内未打开；不能宣称双设备联网通过。320×568 城市页面/结束回合可见。持久存储、真实设备、线上 Pages、跨网络、丢包重连未验证。
 
 参考：2K Civilization VI 游戏手册（区域控制、城市生产）；Unciv https://github.com/yairm210/Unciv （开源策略游戏架构）；Polytopia https://store.steampowered.com/app/874390/ （回合制策略）；MDN https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API/Using_data_channels 与 https://developer.mozilla.org/en-US/docs/Web/API/RTCDataChannel/bufferedAmount （可靠通道和缓冲）；https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame （动画）。
+
+## V9
+新增住房、宜居、粮食短缺、忠诚生产惩罚、城市发展倾向、12项带前置科技、六种文化政策、商路、两项全球唯一奇观和八轮付费停战。全面缺口与测试见 [4X-COVERAGE.md](4X-COVERAGE.md)。
