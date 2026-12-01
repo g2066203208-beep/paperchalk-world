@@ -1,6 +1,6 @@
 // Run: node --test tests/greenhouse-engine.test.cjs
 const {test}=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
-const html=fs.readFileSync(path.join(__dirname,"../site/greenhouse/index.html"),"utf8");
+const html=fs.readFileSync(path.join(__dirname,"../site/greenhouse/tower-defense-archive.html"),"utf8");
 const source=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const E=new Function(source.slice(0,source.indexOf("const $=id"))+"return E;")();
 const plant=(s,p,k,r,c)=>E.command(s,p,{type:"plant",k,r,c});
