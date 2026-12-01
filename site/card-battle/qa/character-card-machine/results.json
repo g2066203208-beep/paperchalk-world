@@ -2,8 +2,8 @@
   {
     "viewport": "desktop",
     "passed": true,
-    "character": "封印监管者",
-    "id": "monster-hunters/05-seal-warden.png",
+    "character": "夜宴夫人",
+    "id": "crimson-vampires/midnight-hostess.png",
     "portraits": 35,
     "beforeCount": 0,
     "afterCount": 1,
@@ -12,8 +12,8 @@
   {
     "viewport": "portrait",
     "passed": true,
-    "character": "赏金枪手",
-    "id": "monster-hunters/04-bounty-markswoman.png",
+    "character": "血族小公主",
+    "id": "crimson-vampires/vampire-princess.png",
     "portraits": 35,
     "beforeCount": 0,
     "afterCount": 1,
@@ -22,8 +22,8 @@
   {
     "viewport": "landscape",
     "passed": true,
-    "character": "巨兽屠夫",
-    "id": "monster-hunters/06-beast-butcher.png",
+    "character": "月下剑姬",
+    "id": "crimson-vampires/moonlight-duelist.png",
     "portraits": 35,
     "beforeCount": 0,
     "afterCount": 1,
