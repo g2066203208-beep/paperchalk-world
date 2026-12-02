@@ -2,8 +2,8 @@
   {
     "viewport": "desktop",
     "passed": true,
-    "character": "蔷薇血医",
-    "id": "crimson-vampires/rose-physician.png",
+    "character": "纯血女皇",
+    "id": "crimson-vampires/pureblood-empress.png",
     "portraits": 35,
     "beforeCount": 0,
     "afterCount": 1,
@@ -12,8 +12,8 @@
   {
     "viewport": "portrait",
     "passed": true,
-    "character": "血族小公主",
-    "id": "crimson-vampires/vampire-princess.png",
+    "character": "财务主管",
+    "id": "demon-merchant/finance-director.webp",
     "portraits": 35,
     "beforeCount": 0,
     "afterCount": 1,
@@ -22,8 +22,8 @@
   {
     "viewport": "landscape",
     "passed": true,
-    "character": "大力士",
-    "id": "wonder-circus/strongwoman.png",
+    "character": "蔷薇血医",
+    "id": "crimson-vampires/rose-physician.png",
     "portraits": 35,
     "beforeCount": 0,
     "afterCount": 1,
