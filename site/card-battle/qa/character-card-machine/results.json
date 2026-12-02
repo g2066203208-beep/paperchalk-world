@@ -2,8 +2,8 @@
   {
     "viewport": "desktop",
     "passed": true,
-    "character": "纯血女皇",
-    "id": "crimson-vampires/pureblood-empress.png",
+    "character": "逃脱术师",
+    "id": "wonder-circus/escape-artist.png",
     "portraits": 35,
     "beforeCount": 0,
     "afterCount": 1,
@@ -12,8 +12,8 @@
   {
     "viewport": "portrait",
     "passed": true,
-    "character": "财务主管",
-    "id": "demon-merchant/finance-director.webp",
+    "character": "马戏团团长",
+    "id": "wonder-circus/ringmaster.png",
     "portraits": 35,
     "beforeCount": 0,
     "afterCount": 1,
@@ -22,8 +22,8 @@
   {
     "viewport": "landscape",
     "passed": true,
-    "character": "蔷薇血医",
-    "id": "crimson-vampires/rose-physician.png",
+    "character": "安保主管",
+    "id": "demon-merchant/security-director.webp",
     "portraits": 35,
     "beforeCount": 0,
     "afterCount": 1,
