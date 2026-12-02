@@ -2,8 +2,8 @@
   {
     "viewport": "desktop",
     "passed": true,
-    "character": "夜宴夫人",
-    "id": "crimson-vampires/midnight-hostess.png",
+    "character": "蔷薇血医",
+    "id": "crimson-vampires/rose-physician.png",
     "portraits": 35,
     "beforeCount": 0,
     "afterCount": 1,
@@ -22,8 +22,8 @@
   {
     "viewport": "landscape",
     "passed": true,
-    "character": "月下剑姬",
-    "id": "crimson-vampires/moonlight-duelist.png",
+    "character": "大力士",
+    "id": "wonder-circus/strongwoman.png",
     "portraits": 35,
     "beforeCount": 0,
     "afterCount": 1,
