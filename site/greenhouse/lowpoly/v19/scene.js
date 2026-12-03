@@ -134,11 +134,85 @@ function adultHead(p,a,rear=false,sway=0){
 
 const wardrobeSets=new Map();function variantImages(p){if(!p.look)return artImages[p.style%artImages.length]||imgs;let key=p.appearance||Wardrobe.key(p.look);if(wardrobeSets.has(key))return wardrobeSets.get(key);let l=p.look,bank=i=>i===0?imgs:artImages[i-1],hair=bank(Wardrobe.hairMap[l.hair]),top=bank(l.top<13?l.top:0),pants=bank(Wardrobe.pantsMap[l.pants]);let set={...top,head:hair.head,tail:hair.tail,torso:l.top===11?wardrobeImages.top11distinct:l.top===7?wardrobeImages.top7distinct:l.top<13?top.torso:wardrobeImages['top'+(l.top-13)],cape:l.top<13?top.cape:wardrobeImages.hat0,pelvis:wardrobeImages['pantsPelvis'+l.pants],thigh:wardrobeImages['pantsThigh'+l.pants],shin:wardrobeImages['pantsShin'+l.pants],foot:wardrobeImages['shoe'+l.shoes]};wardrobeSets.set(key,set);if(wardrobeSets.size>128)wardrobeSets.delete(wardrobeSets.keys().next().value);return set;}
 function render(time,mode,contact=null,held=false,profile=null){variant=profile;let s=rig(time,mode,contact,held);return drawPose(s,held);}
-function drawPose(s,held=false){c.clearRect(0,0,160,104);if(!ready)return scratch; let {hip,neck,shoulder,farShoulder,angle,legA,legB,armA,armB,A,B,weapon,wa,grip,grip2}=s,hA=s.hA||add(hip,pt(-4,0)),hB=s.hB||add(hip,pt(4,0));
- // back-to-front layer ordering; joint overlaps hide seams, separate boot feet preserve ground contact.
- draw('cape',add(hip,rot(pt(-4,-25),angle)),s.capeAngle,true);link('thigh',hB,legB.j,true);link('shin',legB.j,legB.end,true);draw('foot',legB.end,B.angle??(B.ground?0:-.18),true);draw('pelvis',hip,angle);link('thigh',hA,legA.j);link('shin',legA.j,legA.end);draw('foot',legA.end,A.angle??(A.ground?0:-.18));
- armPaint(farShoulder,armB.j,armB.end,true,held);adultHead(neck,s.headAngle,true,s.tailAngle);draw('torso',hip,angle);adultHead(neck,s.headAngle,false,s.tailAngle);if(held)draw('rifle',weapon,wa);armPaint(shoulder,armA.j,armA.end,false,held);
-variant=null;return scratch}
+/* V21 original adult side-view garment geometry. All dimensions in shared 90px rig units. */
+const AdultArt=(()=>{
+ const tops=[
+ ['#6b7770',0],['#577184',1],['#8d7653',2],['#854f5b',3],['#687b58',2],['#9a9280',4],['#6c7883',5],['#b5b9ac',1],['#9c8a65',2],['#4e606b',6],['#945f67',4],['#415c4d',3],['#647c6d',5],['#c5ceca',7],['#8a8060',8],['#6c8d84',9],['#ad967a',6],['#454a62',10]];
+ const pants=['#aaa99d','#556c84','#4b5054','#a2997b','#78857a','#6b7250','#414d63','#806a56'];
+ const boots=['#373a36','#73624b','#3f3936','#a4aaa3','#343e3c','#66594b'];
+ const glove=['#d6ab8d','#79533e','#5d7160','#858b8e'];
+ const hair=['#ad835c','#343a43','#b77750','#68534e','#c2a66d','#646d6e','#99704b','#4e8584','#ad6654','#d9c6a4','#835e43'];
+ const mod=(v,n)=>((v%n)+n)%n;
+ const shade=(hex,k)=>{let x=parseInt(hex.slice(1),16);return '#'+[x>>16,(x>>8)&255,x&255].map(v=>Math.round(Math.min(255,v*k)).toString(16).padStart(2,'0')).join('')};
+ function poly(g,p,col){g.fillStyle=col;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()}
+ function line(g,p,col,w=.65){g.strokeStyle=col;g.lineWidth=w;g.lineJoin='round';g.lineCap='round';g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()}
+ function panel(g,p,col,far=1){poly(g,p,shade(col,.43*far));poly(g,p.map(([x,y])=>[x*.90,y*.96]),shade(col,far))}
+ function local(g,p,a,f){g.save();g.translate(p.x,p.y);g.rotate(a);f();g.restore()}
+ function section(g,a,b,w0,w1,col,far,detail=0){let L=Math.hypot(b.x-a.x,b.y-a.y);if(L<.01)return;local(g,a,Math.atan2(a.x-b.x,b.y-a.y),()=>{
+ let k=far?.72:1,s=shade(col,k),lo=shade(col,.67*k),hi=shade(col,1.2*k);
+ let p=[[-w0,-1.4],[w0-.6,-1.4],[w0,.2*L],[w1+.5,.73*L],[w1,L+1.15],[-w1,L+1.15],[-w0+.3,.55*L]];
+ panel(g,p,col,k);poly(g,[[-w0+.7,0],[-.5,1],[-.7,.73*L],[-w1+.6,L],[-w1-.05,.74*L]],lo);
+ poly(g,[[.8,1],[w0-.7,2],[w1-.5,L-2],[.4,L-3]],hi);
+ line(g,[[w0-1,.22*L],[w1-1,.62*L],[w1-.4,L-1]],shade(s,.83),.55);
+ if(detail===1){line(g,[[-w0+.9,.32*L],[w0-1,.39*L]],lo);line(g,[[-w0+.9,.4*L],[w0-1,.47*L]],hi,.48)}
+ if(detail===2){poly(g,[[-w0-.3,L*.27],[w0-.6,L*.28],[w0-.8,L*.56],[-w0-.2,L*.56]],lo);line(g,[[-w0,L*.3],[w0-1,L*.3]],hi,.65)}
+ if(detail===3){for(let y=3;y<L-2;y+=3)line(g,[[-w0+.6,y],[w0-.5,y+.5]],lo,.5)}
+ });}
+ function legs(g,hip,knee,ankle,look,far){let p=look.pants,col=pants[p],w=[4,4.1,5,4.5,4.1,4.8,3.7,4.3][p],detail=[0,1,2,0,1,2,0,1][p];section(g,hip,knee,w,w*.69,col,far,detail);section(g,knee,ankle,w*.72,w*.49,col,far,detail===2?1:detail);
+ let shoe=look.shoes;if([0,4,5].includes(shoe)){let t=shoe===0?.36:shoe===4?.56:.74,start={x:knee.x+(ankle.x-knee.x)*t,y:knee.y+(ankle.y-knee.y)*t};section(g,start,ankle,w*.66,w*.55,boots[shoe],far,shoe===4?3:1);}}
+ function foot(g,p,a,look,far){local(g,p,a,()=>{let i=look.shoes,k=far?.72:1,col=boots[i],t=[10,10,9,10,11,9][i],heel=i===2?4:4.5,up=[-4,-3,-2,-2,-4,-3][i];panel(g,[[-heel,up],[2,up],[3,1],[t-2,2],[t,4],[t-.6,6],[-heel,6],[-heel-1,4]],col,k);poly(g,[[-heel,4.4],[t,4.4],[t-.4,6.6],[-heel,6.6]],shade(col,.43*k));line(g,[[-2,up+1],[2,1],[t-3,2.6]],shade(col,1.38*k));if(i===1||i===3||i===4)for(let j=0;j<3;j++)line(g,[[j-1,j*.65],[j+1,j*.65+.4]],shade(col,1.52*k),.5);if(i===3)line(g,[[-heel+1,4],[t-1,4]],shade(col,1.6*k),1);});}
+ function torso(g,hip,a,look){local(g,hip,a,()=>{let [col,type]=tops[look.top],long=[0,6,9].includes(type),hem=type===6?13:type===9?9:type===0?4:type===1?0:3,bulk=[2,5,9].includes(type)?1.4:0;
+ const silhouette=[[-5,-29],[-8-bulk,-25],[-8-bulk,-17],[-6,-9],[-7,0],[-8,hem],[7+bulk,hem],[7,0],[4,-9],[6,-14],[9+bulk,-18],[8,-23],[3,-28]];
+ panel(g,silhouette,col);poly(g,[[-7,-25],[-4,-26],[-3,-18],[-4,-11],[-3,-5],[-6,hem-1],[-7,hem-1],[-6,-8],[-8,-17]],shade(col,.75));
+ poly(g,[[0,-26],[4,-25],[7,-21],[7,-18],[4,-15],[2,-9],[3,-5],[5,-4],[5,hem-1],[1,hem-1],[0,-8],[2,-15]],shade(col,1.15));
+ // Collar, chest seam, folds, fasteners, different garment construction.
+ if(type===4||type===5){line(g,[[-3,-28],[0,-26],[3,-28]],shade(col,.52),1.8);for(let y=-9;y<hem-1;y+=2.4)line(g,[[-4,y],[4,y+.35]],shade(col,.85),.45)}
+ else {poly(g,[[-4,-29],[1,-27],[4,-29],[5,-25],[2,-22],[-1,-25],[-3,-23]],shade(col,1.37));line(g,[[2,-25],[3,-17],[1,-9],[3,hem-1]],shade(col,.53),.85);}
+ if([1,2,3,8,10].includes(type)){for(let y of [-19,-12]){poly(g,[[-4,y],[1,y],[1,y+4],[-4,y+4]],shade(col,.77));line(g,[[-4,y],[1,y]],shade(col,1.28),.8)}}
+ if(type===2||type===8){poly(g,[[-7,-7],[0,-7],[0,0],[-7,0]],shade(col,.85));line(g,[[-6,-6],[-1,-6]],shade(col,1.27),.7)}
+ if(type===10){poly(g,[[0,-27],[6,-23],[2,-19],[4,-15],[1,-9],[-1,-16]],shade(col,1.35));poly(g,[[-2,-26],[2,-24],[2,-20],[-1,-19]],'#c5c9bf');}
+ if(type===7){line(g,[[1,-24],[2,-12],[1,1]],'#939d97',1);line(g,[[-6,-4],[5,-3]],shade(col,.7));}
+ if(type===9){line(g,[[-8,-12],[6,-12]],shade(col,1.53),1.1);line(g,[[-7,-2],[6,-1]],shade(col,1.36),1);}
+ if(long){line(g,[[1,-3],[2,hem-1]],shade(col,.55),.8);line(g,[[-6,hem-1],[6,hem-1]],shade(col,.63),1.0);}
+ else line(g,[[-6,hem-1],[6,hem-1]],shade(col,.56),1.2);
+ if(type!==4&&type!==5)for(let y=-20;y<hem-2;y+=5){g.fillStyle=shade(col,1.55);g.fillRect(2,y,.85,.85)}
+ if(look.accessory===1){poly(g,[[-5,-28],[4,-28],[5,-24],[0,-24],[-2,-18],[-5,-19]],'#9b6050');line(g,[[-4,-27],[3,-27]],'#d48e74',.8)}
+ if(look.accessory===2||look.accessory===5){line(g,[[-6,-26],[3,-6]],'#303d39',2.4);line(g,[[-6,-26],[3,-6]],look.accessory===5?'#c6b275':'#817963',1);}
+ if(look.accessory===3||look.accessory===4){let y=look.accessory===3?-1:-7;line(g,[[-5,-26],[-5,y]],'#393f37',2);panel(g,[[-10,y-4],[-2,y-4],[-1,y+5],[-11,y+5]],look.accessory===3?'#75654a':'#596660');line(g,[[-9,y-1],[-3,y-1]],'#ac9977',.8)}
+ });}
+ function arm(g,a,j,b,look,far,grip){let [col,type]=tops[look.top],short=type===7||type===8,k=far?.72:1;section(g,a,j,[2,5,9].includes(type)?3.9:3.3,2.65,col,far,type===4?3:type===2?2:1);section(g,j,b,2.65,1.75,short?'#d6ab8d':col,far,short?0:type===4?3:1);
+ let angle=Math.atan2(j.x-b.x,b.y-j.y);local(g,b,angle,()=>{let h=glove[look.gloves];poly(g,[[-1.9,-1],[1.9,-1],[2,2],[1.1,4.6],[-.4,5],[-1.7,3.7],[-2,1.8]],shade(h,.58*k));poly(g,[[-1.2,-.3],[1.3,-.3],[1.35,2.3],[.5,4],[-.7,3.5]],shade(h,k));line(g,[[.4,0],[1,2],[.5,3.5]],shade(h,1.23*k),.65);if(grip)line(g,[[-1.3,2],[1.1,2.8]],shade(h,.58*k));});}
+ function head(g,p,a,look,rear,sway){local(g,p,a,()=>{let i=look.hair,col=hair[i],dark=shade(col,.48),mid=shade(col,.82),hi=shade(col,1.27);
+ if(rear){if([0,3,6,10].includes(i)){g.rotate(sway*.5);let end=[3,10].includes(i)?15:i===6?12:8;let q=i===0?-11:-8;poly(g,[[-5,-10],[q,-8],[q-1,-2],[q,end-4],[q+2,end],[q+5,end-3],[-4,-3],[-3,-11]],dark);poly(g,[[q+1,-7],[q,-2],[q+1,end-4],[q+3,end-2],[q+3,-1],[-5,-9]],mid);line(g,[[q+2,-7],[q+2,1],[q+3,end-4]],hi,.8);if(i===6)for(let y=0;y<end-2;y+=3)line(g,[[q,y],[q+4,y+1.5],[q+1,y+2.5]],hi,.75)}
+ else if(i===4||i===9){poly(g,[[-5,-12],[-9,-13],[-12,-10],[-11,-6],[-7,-5],[-5,-7]],dark);poly(g,[[-8,-12],[-10,-10],[-10,-7],[-7,-7]],mid)}return;}
+ // Side-profile face, ear, jaw and neck. Crown ends above the eye; no chibi facial proportions.
+ poly(g,[[-3,-5],[2,-5],[2,1],[-3,2]],'#aa7967');
+ poly(g,[[-5,-11],[-2,-14],[3,-14],[5,-11],[5,-8],[7,-6],[5,-5],[5,-3],[3,-1],[0,-1],[-4,-4],[-6,-8]],'#5b433a');
+ poly(g,[[-4,-11],[-1,-13],[3,-13],[4,-11],[4,-8],[6,-6],[4,-5],[4,-3],[2,-2],[0,-2],[-3,-4],[-5,-8]],'#d6ab8c');
+ poly(g,[[1,-12],[3,-11],[3.5,-8],[5,-6],[3,-5],[3,-3],[1,-3],[0,-5],[1,-7]],'#eed0ad');
+ poly(g,[[-3.5,-8],[-1.8,-9],[-.9,-7],[-2,-5],[-3.6,-6]],'#b47e67');
+ line(g,[[1.4,-9],[3.9,-9.2]],'#443b38',.75);g.fillStyle='#6f7975';g.fillRect(2.5,-8.8,1.1,1.1);g.fillStyle='#f7dcc4';g.fillRect(2.5,-8.8,.45,.45);line(g,[[2.5,-4],[4,-4.15]],'#975e53',.65);
+ let bob=[1,7].includes(i),crop=[2,5,8].includes(i),low=bob?1:crop?-6:-3;
+ poly(g,[[-7,-10],[-5,-14],[-1,-15],[3,-15],[6,-12],[6,-10],[4,-8],[2,-11],[0,-9],[-1,-6],[-3,-4],[-5,low],[-7,low-1]],dark);
+ poly(g,[[-6,-10],[-4,-13],[-1,-14],[3,-14],[5,-12],[3,-11],[1,-12],[-1,-8],[-3,-6],[-5,low-1]],mid);
+ line(g,[[-5,-11],[-3,-13],[0,-14],[3,-13]],hi,.75);
+ if(i===5)poly(g,[[-5,-13],[2,-14],[5,-12],[1,-10],[-2,-11]],hi);
+ if(i===8)poly(g,[[-6,-12],[-2,-15],[1,-14],[-1,-10],[-3,-7]],mid);
+ if(i===7)line(g,[[-6,-9],[-6,-2],[-4,0]],hi,.8);
+ if(i===6)line(g,[[-5,-13],[-4,-9],[-6,-6]],hi,1.1);
+ if(i===0)line(g,[[-7,-9],[-6,-7]],'#b9aa80',1.5);
+ if(look.hat){let h=look.hat,colors=['','#656f65','#56636a','#8a7655','#b7a56c','#824f5a','#535f5e','#8e9d91'],hc=colors[h];let shapes=[null,[[-7,-10],[-7,-14],[-3,-16],[3,-16],[6,-13],[6,-10]],[[-7,-11],[-6,-15],[3,-16],[6,-13],[9,-11],[5,-10],[-6,-10]],[[-12,-10],[-12,-12],[-6,-12],[-5,-16],[3,-16],[5,-12],[11,-12],[11,-10]],[[-7,-11],[-7,-14],[-4,-16],[4,-16],[7,-13],[8,-11]],[[-8,-11],[-8,-14],[-4,-16],[4,-15],[7,-12],[5,-11]],[[-8,-7],[-8,-13],[-4,-16],[4,-16],[7,-12],[6,-9],[2,-10],[-3,-7]],[[-8,-3],[-9,-11],[-5,-16],[4,-16],[8,-11],[4,-9],[2,-12],[-4,-10],[-4,0]]];panel(g,shapes[h],hc);line(g,[[-5,-13],[0,-15],[4,-13]],shade(hc,1.35),.8);}
+ });}
+ function paint(g,s,l,held=false,weapon){const hA=s.hA||{x:s.hip.x-4,y:s.hip.y},hB=s.hB||{x:s.hip.x+4,y:s.hip.y};
+ legs(g,hB,s.legB.j,s.legB.end,l,true);foot(g,s.legB.end,s.B.angle??(s.B.ground?0:-.18),l,true);
+ local(g,s.hip,s.angle,()=>panel(g,[[-6,-5],[5,-5],[7,2],[5,6],[-6,6],[-7,2]],pants[l.pants]));
+ legs(g,hA,s.legA.j,s.legA.end,l,false);foot(g,s.legA.end,s.A.angle??(s.A.ground?0:-.18),l,false);
+ arm(g,s.farShoulder,s.armB.j,s.armB.end,l,true,held);head(g,s.neck,s.headAngle,l,true,s.tailAngle);torso(g,s.hip,s.angle,l);head(g,s.neck,s.headAngle,l,false,s.tailAngle);
+ if(held&&weapon)weapon();arm(g,s.shoulder,s.armA.j,s.armA.end,l,false,held);
+ }
+ return {paint};
+})();
+function drawPose(s,held=false){c.clearRect(0,0,160,104);if(!ready)return scratch;AdultArt.paint(c,s,variant?.look||Wardrobe.defaults,held,()=>draw('rifle',s.weapon,s.wa));variant=null;return scratch}
 function worldPose(z){let mode=['walk','run','leap','climb','push','grab'].includes(z.state)?z.state:'idle',clock=(z.phase||0)/(2*Math.PI)*(mode==='run'?.65:1.1),s=rig(clock,mode),u=Metric.scale(z.profile.height)/PPM,f=z.face||1;let w=(p,d=0)=>[(p.x-65)*u*f,(Metric.sole-p.y)*u,d*u],a=w(s.hip),n=w(s.neck),P={pelvis:a,chest:w(add(s.hip,rot(pt(0,-25),s.angle))),neck:n,head:w(add(s.neck,rot(pt(0,-7),s.headAngle)))};
 for(let k of ['l','r']){let i=k==='l',d=i?-3:3,leg=i?s.legA:s.legB,arm=i?s.armA:s.armB;P['h'+k]=w(add(s.hip,pt(i?-4:4,0)),d);P['k'+k]=w(leg.j,d);P['a'+k]=w(leg.end,d);P['f'+k]=w(add(leg.end,pt(6,5)),d);P['s'+k]=w(i?s.shoulder:s.farShoulder,d);P['e'+k]=w(arm.j,d);P['w'+k]=w(arm.end,d);}return P;}
 function renderRag(z){let P=z.rag.points,origin=P.pelvis,u=Metric.scale(z.profile.height)/PPM,f=z.face||1;let v=k=>{let p=P[k];return pt(80+((p.x-origin.x)+ZS*(p.z-origin.z))*f/u,52-((p.y-origin.y)+ZF*(p.z-origin.z))/u)};let hip=v('pelvis'),neck=v('neck'),shoulder=v('sl'),farShoulder=v('sr'),angle=Math.atan2(neck.x-hip.x,hip.y-neck.y),head=v('head'),headAngle=Math.atan2(head.x-neck.x,neck.y-head.y),A={ground:false,angle:Math.atan2(v('fl').y-v('al').y,v('fl').x-v('al').x)-.65},B={ground:false,angle:Math.atan2(v('fr').y-v('ar').y,v('fr').x-v('ar').x)-.65};let s={hip,neck,shoulder,farShoulder,angle,A,B,hA:v('hl'),hB:v('hr'),legA:{j:v('kl'),end:v('al')},legB:{j:v('kr'),end:v('ar')},armA:{j:v('el'),end:v('wl')},armB:{j:v('er'),end:v('wr')},wa:angle,headAngle,tailAngle:angle,capeAngle:angle};variant=z.profile;return {canvas:drawPose(s,false),origin:[origin.x,origin.y,origin.z]};}
