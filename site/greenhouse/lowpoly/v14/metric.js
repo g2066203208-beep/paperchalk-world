@@ -1,0 +1,2 @@
+/* Authoritative metric character dimensions. Same art/animation template, metre coordinates. */
+const Metric=Object.freeze({pixelsPerMetre:32,templateHeight:83,sole:90,anchorX:65,heroHeight:1.60,heroWidth:.34,heroDepth:.30,doorHeight:2.10,doorWidth:.98,openingWidth:1.22,openingHeight:2.25,floorHeight:3.0,scale(h){return h*32/83},body(h){return {h,w:.34*h/1.60,d:.30*h/1.60}},stances(h=1.60){let s=h/1.60;return {stand:{h,w:.34*s},crouch:{h:1.24*s,w:.60*s},crawl:{h:.76*s,w:1.50*s}}}});
