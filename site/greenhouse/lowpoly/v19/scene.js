@@ -105,7 +105,7 @@ function adultHead(p,a,rear=false,sway=0){
  ['#574233','#987557','#c6a07b'],['#2b484a','#4d7776','#85a3a1'],['#603d38','#a26855','#ce9580'],
  ['#9b8868','#d2c1a0','#ebdabc'],['#49382e','#82604c','#b28a66']];
  const [dark,mid,hi]=palettes[i],ink='#292b2b',skin='#d4a58b',lit='#eed0b1',shade='#a87566';
- c.save();c.translate(Math.round(p.x),Math.round(p.y));c.rotate(a);
+ c.save();c.translate(Math.round(p.x),Math.round(p.y));c.rotate(a);c.scale(.93,.88);
  const poly=(pts,col)=>{c.fillStyle=col;c.beginPath();pts.forEach(([x,y],j)=>j?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill()};
  if(rear){c.rotate(sway*.32);if([0,3,6,10].includes(i)){let end=i===3||i===10?14:i===6?10:7;
  poly([[-5,-11],[-8,-8],[-9,-2],[-8,end-3],[-5,end],[-3,end-3],[-4,-5],[-2,-10]],dark);
