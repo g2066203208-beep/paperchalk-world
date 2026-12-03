@@ -1,0 +1,7 @@
+# Night Covenant V6 — Horde interaction prototype
+
+Uses the existing V5 metric world and CPU depth renderer. A/D move, Shift run, C crouch, X crawl, Space jump; E interact, J kick, V enter/exit vehicle, mouse aim/fire, R reload, Tab inventory, H trigger a further horde. Initial wave 72, first group immediate, remainder spawned subject to available collision-free space. W/S do not change character depth. Cars move on a separate fixed road plane; entry/exit automatic, not a manually controlled Z axis.
+
+Tested locally with inline browser bundle: 72 infected, physical body support contact, door damage, grab, projectile hits, destructible lights, car acceleration/braking/exit, inventory stash and exact-item retrieval, W/S fixed lane, zero JS errors. Local network requests are restricted in the development browser. Public deployment requires the canonical Pages workflow.
+
+Lighting uses per-light geometrically tested static light patches and cached local illumination, not hardware ray tracing. Static occlusion patches do not yet update every moving-door shadow. Zombies have simplified low-poly procedural poses and box colliders; not full skeletal ragdolls or precise hand constraints. Vehicles have longitudinal acceleration/braking and collision, not complete suspension/tire dynamics or fully animated entry. No full streamed world or complete destruction yet. Frame time remains above 60 FPS budget in large hordes.
