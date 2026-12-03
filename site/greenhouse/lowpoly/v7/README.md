@@ -1,0 +1,3 @@
+# V7 Moonlight and humanoid prototype
+
+Directional moonlight with static shadow map plus sky ambient; independently destructible artificial lights. 12 deterministic outfit profiles, varied metric height and mass appearance; 18-node shared infected pose system with 19 distance constraints for fallen bodies. Local Chromium: 72 infected, 137 leap events, 744 support contacts, maximum support chain 4; five downed infected; lamp destroyed; zero JavaScript errors. Controlled ragdoll test reached sleep with maximum distance error 0.00377 m. Median CPU rendering 44.3 ms. Living collision remains box-based; player retains original pixel rig, no universal retargeting or articulated active ragdoll yet. No claim of commercial quality or 60 FPS.
