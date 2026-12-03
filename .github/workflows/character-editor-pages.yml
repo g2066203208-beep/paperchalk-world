@@ -144,6 +144,8 @@ jobs:
         run: node tests/night-covenant-v9-http.mjs http://127.0.0.1:8132/greenhouse/lowpoly/v9/
       - name: Verify Night Covenant V10 forest and thousand-entity scene
         run: node tests/night-covenant-v10-http.mjs http://127.0.0.1:8132/greenhouse/lowpoly/v10/
+      - name: Verify Night Covenant V11 continuous region and climate tests
+        run: node tests/night-covenant-v11-http.mjs http://127.0.0.1:8132/greenhouse/lowpoly/v11/
       - name: Verify the V25 knee viewer is included in the release
         run: |
           test -s site/card-battle/lowpoly-studio/knee-v25.html
@@ -294,3 +296,20 @@ jobs:
             test "$match" = 1
           done
           node tests/night-covenant-v10-http.mjs "$base/?rev=$GITHUB_SHA"
+      - name: Verify Night Covenant V11 public files and browser interactions
+        run: |
+          set -euo pipefail
+          base="https://g2066203208-beep.github.io/paperchalk-world/greenhouse/lowpoly/v11"
+          for f in index.html physics.js scene.js environment.js world.js climate.js humanoid.js combat.js atlas.js runtime.js; do
+            match=0
+            for attempt in $(seq 1 12); do
+              if curl --fail --silent --show-error --location --max-time 15 "$base/$f?rev=$GITHUB_SHA" -o "/tmp/night-v11-$f" && cmp -s "site/greenhouse/lowpoly/v11/$f" "/tmp/night-v11-$f"; then
+                match=1
+                echo "HTTP 200 and byte-identical: $f"
+                break
+              fi
+              sleep 5
+            done
+            test "$match" = 1
+          done
+          node tests/night-covenant-v11-http.mjs "$base/?rev=$GITHUB_SHA"
