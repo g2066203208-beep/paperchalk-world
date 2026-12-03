@@ -1,0 +1,4 @@
+# V19 Chibi modular character experiment
+
+Based on V18; enlarged hand-authored pixel heads, compact body, shortened arm and leg segments, simplified clothing and trouser colors. All seven wardrobe slots retained; 61 selectable entries tested for distinct idle-render output independently, not all combinations. 24 residents and 32 infected look variants. 1.60m player collider retained. Local Chromium combined step/draw: 1000 infected, 324 visible at sample endpoint, median 11.7ms, p95 16.4ms, p99 22.5ms; no JS errors. Wardrobe apply/restore tested. Full pose envelope, ragdoll and environment contact after proportion change require further verification; visual style is an experiment, not user-approved final art.
+Research: https://saint11.org/blog/pixel-art-tutorials/ ; https://libresprite.dev/guides/first-pixel-art-character/ .
