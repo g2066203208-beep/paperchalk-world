@@ -1,0 +1,167 @@
+{
+  "version": "01",
+  "method": "one six-edge support ring per shoulder, shared vertices, original positions and materials retained; independent JS, not upstream Blender",
+  "before": {
+    "vertices": 608,
+    "quads": 606,
+    "triangles": 1212,
+    "edges": 1212,
+    "euler": 2,
+    "badEdges": 0,
+    "windingErrors": 0,
+    "badLinks": 0,
+    "degenerateTriangles": 0,
+    "duplicateFaces": 0,
+    "strictCrossings": 278,
+    "crossingExamples": [
+      [
+        211,
+        331
+      ],
+      [
+        211,
+        924
+      ],
+      [
+        211,
+        925
+      ],
+      [
+        211,
+        964
+      ],
+      [
+        211,
+        965
+      ],
+      [
+        211,
+        966
+      ],
+      [
+        212,
+        948
+      ],
+      [
+        212,
+        949
+      ],
+      [
+        212,
+        950
+      ],
+      [
+        219,
+        952
+      ]
+    ],
+    "intersectionScope": "nonadjacent body triangles, strict noncoplanar segment-interior; no clothing, coplanar, contact or animation certification"
+  },
+  "after": {
+    "vertices": 620,
+    "quads": 618,
+    "triangles": 1236,
+    "edges": 1236,
+    "euler": 2,
+    "badEdges": 0,
+    "windingErrors": 0,
+    "badLinks": 0,
+    "degenerateTriangles": 0,
+    "duplicateFaces": 0,
+    "strictCrossings": 293,
+    "crossingExamples": [
+      [
+        211,
+        331
+      ],
+      [
+        211,
+        924
+      ],
+      [
+        211,
+        925
+      ],
+      [
+        211,
+        966
+      ],
+      [
+        211,
+        1212
+      ],
+      [
+        211,
+        1213
+      ],
+      [
+        211,
+        1222
+      ],
+      [
+        211,
+        1223
+      ],
+      [
+        212,
+        948
+      ],
+      [
+        212,
+        949
+      ]
+    ],
+    "intersectionScope": "nonadjacent body triangles, strict noncoplanar segment-interior; no clothing, coplanar, contact or animation certification"
+  },
+  "rings": [
+    [
+      608,
+      609,
+      610,
+      611,
+      612,
+      613
+    ],
+    [
+      614,
+      615,
+      616,
+      617,
+      618,
+      619
+    ]
+  ],
+  "splitFaces": [
+    462,
+    466,
+    470,
+    474,
+    478,
+    482,
+    465,
+    469,
+    473,
+    477,
+    481,
+    485
+  ],
+  "added": [
+    606,
+    607,
+    608,
+    609,
+    610,
+    611,
+    612,
+    613,
+    614,
+    615,
+    616,
+    617
+  ],
+  "originalVerticesUnchanged": true,
+  "blender": "not available",
+  "animation": "not tested",
+  "wholeCharacterIntersections": "not tested",
+  "reference": "existing original cleaner; not Esukevi reconstruction"
+}
