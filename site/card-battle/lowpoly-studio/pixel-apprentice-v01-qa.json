@@ -59,7 +59,17 @@
   "clothes": "painted on connected body surface; no draped clothing yet",
   "blender": "not run",
   "rig": "not built",
-  "browser": "not run",
+  "browser": "viewer authored, live deploy not yet verified",
   "referenceMatch": "original candidate, not Esukevi exact reconstruction",
-  "render": "pending visual inspection"
+  "render": "executed software renderer in connector JS runtime, actual front/oblique/back/wire image inspected; preview PNG palette quantized only for transport",
+  "meshAudit": {
+    "vertices": 638,
+    "faces": 636,
+    "invalid": 0,
+    "degenerate": 0,
+    "badUV": 0,
+    "bodyBoundary": 0,
+    "bodyNonManifold": 0
+  },
+  "visualLimitations": "simple short hair and fitted painted outfit; no claim of exact reference fidelity; no rig; browser unverified"
 }
