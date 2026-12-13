@@ -1,0 +1,134 @@
+{
+  "version": "02",
+  "reference": "generated concept; original interpretation, not exact match",
+  "qa": {
+    "vertices": 928,
+    "quads": 924,
+    "triangles": 1848,
+    "edges": 1848,
+    "euler": 4,
+    "badEdges": 0,
+    "windingErrors": 0,
+    "badLinks": 0,
+    "degenerateTriangles": 0,
+    "duplicateFaces": 0,
+    "strictCrossings": 0,
+    "crossingExamples": [],
+    "intersectionScope": "nonadjacent body triangles, strict noncoplanar segment-interior; no clothing, coplanar, contact or animation certification"
+  },
+  "operations": [
+    {
+      "label": "body-proportion-and-boots",
+      "accepted": false,
+      "strictCrossings": 18
+    },
+    {
+      "label": "hair-lock-12",
+      "accepted": true,
+      "strictCrossings": 0
+    },
+    {
+      "label": "hair-lock-44",
+      "accepted": true,
+      "strictCrossings": 0
+    },
+    {
+      "label": "hair-lock-71",
+      "accepted": true,
+      "strictCrossings": 0
+    },
+    {
+      "label": "hair-lock-76",
+      "accepted": true,
+      "strictCrossings": 0
+    },
+    {
+      "label": "hair-lock-73",
+      "accepted": true,
+      "strictCrossings": 0
+    },
+    {
+      "label": "hair-lock-75",
+      "accepted": true,
+      "strictCrossings": 0
+    },
+    {
+      "label": "hair-lock-20",
+      "accepted": true,
+      "strictCrossings": 0
+    },
+    {
+      "label": "hair-lock-52",
+      "accepted": true,
+      "strictCrossings": 0
+    },
+    {
+      "label": "hair-lock-17",
+      "accepted": true,
+      "strictCrossings": 0
+    },
+    {
+      "label": "hair-lock-49",
+      "accepted": true,
+      "strictCrossings": 0
+    },
+    {
+      "label": "ear-24",
+      "accepted": true,
+      "strictCrossings": 0
+    },
+    {
+      "label": "ear-56",
+      "accepted": true,
+      "strictCrossings": 0
+    },
+    {
+      "label": "goggle-22",
+      "accepted": true,
+      "strictCrossings": 0
+    },
+    {
+      "label": "goggle-54",
+      "accepted": true,
+      "strictCrossings": 0
+    },
+    {
+      "label": "tailored-open-coat-skirt",
+      "accepted": false,
+      "strictCrossings": 99
+    }
+  ],
+  "finishing": [
+    {
+      "name": "arm-clearance-0.12",
+      "ok": true,
+      "crossings": 0
+    },
+    {
+      "name": "boot-volume-0.24",
+      "ok": true,
+      "crossings": 0
+    },
+    {
+      "name": "coat-1.43-0.72",
+      "ok": true,
+      "crossings": 0
+    }
+  ],
+  "coatAccepted": true,
+  "audit": {
+    "vertices": 928,
+    "faces": 924,
+    "invalid": 0,
+    "degenerate": 0,
+    "badUV": 0,
+    "bodyBoundary": 0,
+    "bodyNonManifold": 0,
+    "bodyChecked": true,
+    "selfIntersection": "not tested",
+    "rig": "not tested"
+  },
+  "scope": "strict noncoplanar static crossings for all mesh faces, excludes shared vertices, coplanar contacts and animation; Blender not available",
+  "rig": "not implemented",
+  "visual": "CPU renderer six equally scaled views; palette quantization for preview"
+}
