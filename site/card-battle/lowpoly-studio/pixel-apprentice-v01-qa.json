@@ -1,0 +1,65 @@
+{
+  "model": "pixel-apprentice-v01",
+  "static": {
+    "vertices": 638,
+    "quads": 636,
+    "triangles": 1272,
+    "edges": 1272,
+    "euler": 2,
+    "badEdges": 0,
+    "windingErrors": 0,
+    "badLinks": 0,
+    "degenerateTriangles": 0,
+    "duplicateFaces": 0,
+    "strictCrossings": 0,
+    "crossingExamples": [],
+    "intersectionScope": "nonadjacent body triangles, strict noncoplanar segment-interior; no clothing, coplanar, contact or animation certification"
+  },
+  "variation": 1,
+  "priorTrials": [
+    {
+      "variation": 1,
+      "qa": {
+        "vertices": 638,
+        "quads": 636,
+        "triangles": 1272,
+        "edges": 1272,
+        "euler": 2,
+        "badEdges": 0,
+        "windingErrors": 0,
+        "badLinks": 0,
+        "degenerateTriangles": 0,
+        "duplicateFaces": 0,
+        "strictCrossings": 0,
+        "crossingExamples": [],
+        "intersectionScope": "nonadjacent body triangles, strict noncoplanar segment-interior; no clothing, coplanar, contact or animation certification"
+      }
+    }
+  ],
+  "source": "V48 frozen geometry; original cleaner offsets and legacy modules removed",
+  "shoulderRings": [
+    [
+      608,
+      609,
+      610,
+      611,
+      612,
+      613
+    ],
+    [
+      614,
+      615,
+      616,
+      617,
+      618,
+      619
+    ]
+  ],
+  "hair": "connected extrusion of selected scalp faces; no separate intersecting shell",
+  "clothes": "painted on connected body surface; no draped clothing yet",
+  "blender": "not run",
+  "rig": "not built",
+  "browser": "not run",
+  "referenceMatch": "original candidate, not Esukevi exact reconstruction",
+  "render": "pending visual inspection"
+}
