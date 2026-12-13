@@ -1,0 +1,42 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GOD ONE · 工业派道具模型 V1</title><style>
+:root{color-scheme:dark;font:15px system-ui,sans-serif;background:#181b1e;color:#e8e8e3}*{box-sizing:border-box}body{margin:0}main{max-width:1320px;margin:auto;padding:18px}a{color:#d9c69a}h1{font-size:24px;margin:10px 0}p,small{color:#b4b9bf;line-height:1.6}.layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:14px}.viewport,.panel{background:#22262a;border:1px solid #42474b;border-radius:12px;overflow:hidden}.viewport{height:min(66vh,620px);min-height:350px;position:relative}canvas{width:100%;height:100%;display:block;touch-action:none}.tag{position:absolute;top:12px;left:12px;font-size:12px;color:#b9bdbb;pointer-events:none}.panel{padding:15px}button{font:inherit;color:#e8e8e3;background:#33393e;border:1px solid #5a6268;border-radius:6px;min-height:44px;padding:8px 12px;cursor:pointer}button[aria-pressed=true]{background:#625743;border-color:#bdac80}.controls{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}dl{display:grid;grid-template-columns:1fr auto;gap:8px;font-size:13px}dd{margin:0;font-variant-numeric:tabular-nums}dt{color:#bcc3ca}#error{color:#ffb1a2}input{width:100%;accent-color:#d9c69a}@media(max-width:760px){main{padding:10px}.layout{grid-template-columns:1fr}.viewport{min-height:280px;height:46vh}}
+</style></head><body><main><p><a href="./index.html">‹ 返回低多边形模型工作室</a></p><small>GOD ONE / MODEL LIBRARY / V1</small><h1>机械工业派 · 低多边形枪械外观模型</h1><p>原 V1 道具的同一格点外表面和色板。可交互真实三维网格，不是图片；纯虚构游戏美术道具，无功能内部结构。</p><div class="layout"><div class="viewport" id="viewport"><canvas id="view"></canvas><span class="tag" id="status">初始化模型…</span></div><aside class="panel"><h2>模型检查</h2><div class="controls"><button data-view="side">侧面</button><button data-view="back">另一侧</button><button data-view="front">端面</button><button data-view="top">顶面</button><button data-view="hero">3/4</button><button id="rotate" aria-pressed="false">自动旋转</button><button id="wire" aria-pressed="false">线框</button><button id="white" aria-pressed="false">白模</button></div><label>缩放 <input id="zoom" type="range" min=".7" max="2.5" step=".05" value="1"></label><div class="controls"><button id="shot">保存截图</button><button id="reset">重置视角</button></div><dl id="stats"></dl><p>拖动旋转 · 滚轮缩放 · 手机触控。检查范围：静态网格，不包括角色持握和动画。</p></aside></div><p id="error" role="alert"></p></main><script type="module">
+import * as THREE from '../vendor/three.module.js';
+import {buildModel,audit,palette} from './god-one-carbine-v1.mjs';
+const $=id=>document.getElementById(id);
+try{
+ const m=buildModel(),qa=audit(m),scene=new THREE.Scene();scene.background=new THREE.Color(0x202729);
+ const camera=new THREE.OrthographicCamera(-2,2,1,-1,.01,100);
+ const renderer=new THREE.WebGLRenderer({canvas:$('view'),antialias:true,preserveDrawingBuffer:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ const pos=[],cols=[],norm=[];
+ for(let i=0;i<m.quads.length;i++){
+  const q=m.quads[i],n=m.normals[i],rgb=palette[m.materials[i]],c=new THREE.Color().setRGB(rgb[0]/255,rgb[1]/255,rgb[2]/255,THREE.SRGBColorSpace);
+  for(const j of [0,1,2,0,2,3]){const v=m.vertices[q[j]];pos.push((v[0]-18.5)/16,(v[2]-9)/16,-v[1]/16);norm.push(n[0],n[2],-n[1]);cols.push(c.r,c.g,c.b)}
+ }
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(norm,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
+ const paint=new THREE.MeshLambertMaterial({vertexColors:true}),white=new THREE.MeshLambertMaterial({color:0xd6d8d4});const mesh=new THREE.Mesh(geo,paint);scene.add(mesh);
+ const lines=new THREE.LineSegments(new THREE.WireframeGeometry(geo),new THREE.LineBasicMaterial({color:0xc8cbd1,transparent:true,opacity:.55}));lines.visible=false;scene.add(lines);
+ scene.add(new THREE.HemisphereLight(0xffffff,0x76808b,1.75));const light=new THREE.DirectionalLight(0xfff2db,2.2);light.position.set(-3,5,4);scene.add(light);
+ let yaw=-1.2,pitch=.30,zoom=1,rot=false,drag=null;
+ function resize(){const w=$('viewport').clientWidth,h=$('viewport').clientHeight;renderer.setSize(w,h,false);const s=Math.max(1.05,1.65/(w/h))/zoom;camera.left=-s*w/h;camera.right=s*w/h;camera.top=s;camera.bottom=-s;camera.updateProjectionMatrix()}
+ function draw(){camera.position.set(5*Math.sin(yaw)*Math.cos(pitch),5*Math.sin(pitch),5*Math.cos(yaw)*Math.cos(pitch));camera.lookAt(0,0,0);renderer.render(scene,camera)}
+ const views={side:[0,0],back:[Math.PI,0],front:[Math.PI/2,0],top:[0,Math.PI/2-.001],hero:[-.38,.30]};
+ function view(a){[yaw,pitch]=views[a];draw()}view('hero');
+ document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));
+ for(const [id,change] of [['rotate',v=>rot=v],['wire',v=>lines.visible=v],['white',v=>mesh.material=v?white:paint]])$(id).onclick=()=>{const v=$(id).getAttribute('aria-pressed')!=='true';$(id).setAttribute('aria-pressed',String(v));change(v);draw()};
+ $('zoom').oninput=()=>{zoom=+$('zoom').value;resize();draw()};
+ $('view').onpointerdown=e=>{drag=[e.clientX,e.clientY];$('view').setPointerCapture(e.pointerId)};
+ $('view').onpointermove=e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*.01;pitch=Math.max(-1.56,Math.min(1.56,pitch+(e.clientY-drag[1])*.01));drag=[e.clientX,e.clientY];draw()};
+ $('view').onpointerup=$('view').onpointercancel=()=>drag=null;
+ $('view').addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.7,Math.min(2.5,zoom*Math.exp(-e.deltaY*.001)));$('zoom').value=zoom;resize();draw()},{passive:false});
+ $('reset').onclick=()=>{zoom=1;$('zoom').value=1;view('hero');resize();draw()};
+ $('shot').onclick=()=>{draw();$('view').toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='god-one-carbine-v1.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)})};
+ const rows=[['格点实体',qa.cells],['表面四边面',qa.quads],['三角面',qa.triangles],['共享顶点',qa.vertices],['边界/非流形边',qa.boundaryOrNonManifoldEdges],['绕序错误',qa.windingErrors],['重复面',qa.duplicateFaces],['非流形顶点',qa.vertexLinkFailures],['体积一致',qa.volumeMatchesCells?'通过':'失败']];
+ for(const [a,b] of rows){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=a;dd.textContent=b;$('stats').append(dt,dd)}
+ const valid=qa.triangles===1868&&qa.vertices===934&&qa.volumeMatchesCells&&qa.boundaryOrNonManifoldEdges===0&&qa.vertexLinkFailures===0&&qa.windingErrors===0&&qa.duplicateFaces===0;
+ $('status').textContent=valid?'V1 · 实际网格 · 静态拓扑检查通过':'V1 · 检查异常';document.body.dataset.ready=String(valid);
+ new ResizeObserver(()=>{resize();draw()}).observe($('viewport'));resize();draw();
+ let prev=performance.now();function frame(t){if(rot){yaw+=(t-prev)*.0006;draw()}prev=t;requestAnimationFrame(frame)}requestAnimationFrame(frame);
+}catch(e){$('error').textContent=String(e);$('status').textContent='初始化失败';document.body.dataset.ready='false'}
+</script></body></html>
