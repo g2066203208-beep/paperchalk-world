@@ -1,0 +1,65 @@
+name: Pixel Hunter original slice and browser QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/pixel-game/**'
+      - '.github/workflows/pixel-hunter-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install Pillow numpy playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: Verify original RGBA atlas digest and code
+        run: |
+          node --check site/pixel-game/game.js
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import hashlib
+          p=Path('site/pixel-game/assets')
+          names=['hunter_layers.png']+[f'run_v2_layers_{i:02}.png' for i in range(20)]
+          h=hashlib.sha256()
+          for i,n in enumerate(names):
+              im=Image.open(p/n).convert('RGBA')
+              assert im.size==((245,203) if i==0 else (343,488))
+              h.update(im.tobytes())
+          assert h.hexdigest()=='64dbe57a480f06a8fd9815073afbfc71de7f9080ce15072081d414a681f73452', h.hexdigest()
+          print('PASS original 21 atlases, byte-equivalent RGBA pixels')
+          PY
+      - run: python site/pixel-game/test_browser.py
+      - name: Real HTTP startup and interaction
+        run: |
+          python -m http.server 8132 --bind 127.0.0.1 --directory site >/tmp/pixel-http.log 2>&1 &
+          sleep 2
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              browser=p.chromium.launch(args=['--no-sandbox'])
+              page=browser.new_page(viewport={'width':1280,'height':720})
+              errors=[]
+              page.on('pageerror',lambda e:errors.append(str(e)))
+              page.goto('http://127.0.0.1:8132/pixel-game/')
+              page.wait_for_function('window.__PIXEL_HUNTER__?.snapshot().ready && window.__PIXEL_HUNTER__.snapshot().drawCount===49')
+              page.keyboard.down('d')
+              page.wait_for_timeout(700)
+              s=page.evaluate('window.__PIXEL_HUNTER__.snapshot()')
+              assert s['moving'] and s['x']>540 and s['drawCount']==56 and not errors, (s,errors)
+              page.screenshot(path='site/pixel-game/http-preview.png')
+              browser.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pixel-hunter-browser-evidence
+          path: |
+            site/pixel-game/game-preview.png
+            site/pixel-game/game-mobile.png
+            site/pixel-game/game-run.gif
+            site/pixel-game/http-preview.png

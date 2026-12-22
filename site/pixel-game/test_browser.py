@@ -1,0 +1,41 @@
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from PIL import Image
+import io,base64,re,mimetypes,os
+root=Path(__file__).resolve().parent
+
+def data_url(name):
+    b=(root/name).read_bytes()
+    return 'data:'+mimetypes.guess_type(name)[0]+';base64,'+base64.b64encode(b).decode()
+
+def load_page(page):
+    # Exercise the exact packaged HTML/JS/PNG bytes. Only substitute local image URLs
+    # for data URLs to make the test runnable even in network-restricted environments.
+    html=(root/'index.html').read_text().replace('<script src="game.js"></script>','')
+    html=re.sub(r'src="(assets/[^" ]+)"',lambda m:'src="'+data_url(m.group(1))+'"',html)
+    paths=['assets/hunter_layers.png']+['assets/run_v2_layers_%02d.png'%i for i in range(20)]
+    import json
+    js=(root/'game.js').read_text().replace('im.src=path','im.src=window.__testAssetURLs[path]||path')
+    page.set_content(html)
+    page.evaluate('(x)=>{window.__testAssetURLs=x}',{n:data_url(n) for n in paths})
+    page.add_script_tag(content=js)
+    page.wait_for_function('window.__PIXEL_HUNTER__?.snapshot().ready && window.__PIXEL_HUNTER__.snapshot().drawCount===49')
+    return lambda:page.evaluate('window.__PIXEL_HUNTER__.snapshot()')
+
+with sync_playwright() as p:
+    options={'args':['--no-sandbox']}
+    if os.path.exists('/usr/bin/chromium'): options['executable_path']='/usr/bin/chromium'
+    b=p.chromium.launch(**options)
+    page=b.new_page(viewport={'width':1100,'height':720}); errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+    snap=load_page(page);print('idle',snap());assert snap()['assets']==21
+    page.keyboard.down('d');page.wait_for_timeout(700);s=snap();print('run',s);assert s['x']>540 and s['moving'] and s['drawCount']==56
+    frames=[]
+    for i in range(16):
+        page.wait_for_timeout(45);frames.append(Image.open(io.BytesIO(page.screenshot())).convert('RGB').resize((880,576)))
+    page.keyboard.up('d');page.wait_for_timeout(180);assert not snap()['moving']
+    page.locator('#reset').click();page.wait_for_timeout(80);r=page.locator('#screen').bounding_box();page.mouse.click(r['x']+r['width']*.6,r['y']+r['height']*.7);page.wait_for_timeout(650);print('pointer',snap());assert snap()['travel']>30
+    page.screenshot(path=str(root/'game-preview.png'));frames[0].save(root/'game-run.gif',save_all=True,append_images=frames[1:],duration=85,loop=0)
+    page.locator('#inspect').click();page.locator('#cycle').click();page.wait_for_timeout(130);assert snap()['inspection'] and snap()['drawCount']==56
+    phone=b.new_page(viewport={'width':844,'height':390},is_mobile=True,has_touch=True);ms=load_page(phone);r=phone.locator('#screen').bounding_box();phone.touchscreen.tap(r['x']+r['width']*.6,r['y']+r['height']*.7);phone.wait_for_timeout(600);print('mobile',r,ms());assert ms()['travel']>25
+    phone.screenshot(path=str(root/'game-mobile.png'));assert not errors,errors
+    b.close();print('PASS desktop: original 21 atlases, keyboard, pointer, idle/run, reset, inspection; mobile touch')

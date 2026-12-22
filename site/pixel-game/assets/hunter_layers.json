@@ -1,0 +1,35 @@
+{
+  "kind": "sprite_stacking",
+  "slice_size": [
+    35,
+    29
+  ],
+  "layers": 49,
+  "atlas_grid": [
+    7,
+    7
+  ],
+  "layer_order": "bottom to top, row-major",
+  "origin": [
+    17,
+    14,
+    0
+  ],
+  "world_units_per_layer": 1,
+  "character": "hunter marksman inspired prototype",
+  "sprite_size": [
+    64,
+    64
+  ],
+  "direction_sheet_angles": [
+    0,
+    45,
+    90,
+    135,
+    180,
+    225,
+    270,
+    315
+  ],
+  "note": "Original hand-authored Python layer shapes; not a reconstruction of the reference portrait. No rig or walk animation yet."
+}
