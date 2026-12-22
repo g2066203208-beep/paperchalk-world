@@ -23,6 +23,11 @@ jobs:
           node --check site/pixel-game/weather.js
           node --check site/pixel-game/fog.js
           node site/pixel-game/test_fog.cjs
+          node --check site/pixel-game/expedition.js
+          node --check site/pixel-game/expedition-world.js
+          node --check site/pixel-game/radio.js
+          node site/pixel-game/test_expedition.cjs
+          node site/pixel-game/test_radio.cjs
           python - <<'PY'
           from pathlib import Path
           from PIL import Image
@@ -38,6 +43,7 @@ jobs:
           print('PASS original 21 atlases, byte-equivalent RGBA pixels')
           PY
       - run: python site/pixel-game/test_browser.py
+      - run: python site/pixel-game/test_radio_browser.py
       - name: Real HTTP startup and interaction
         run: |
           python -m http.server 8132 --bind 127.0.0.1 --directory site >/tmp/pixel-http.log 2>&1 &
@@ -51,10 +57,11 @@ jobs:
               page.on('pageerror',lambda e:errors.append(str(e)))
               page.goto('http://127.0.0.1:8132/pixel-game/')
               page.wait_for_function('window.__PIXEL_HUNTER__?.snapshot().ready && window.__PIXEL_HUNTER__.snapshot().drawCount===49')
+              start=page.evaluate('window.__PIXEL_HUNTER__.snapshot()')
               page.keyboard.down('d')
               page.wait_for_timeout(700)
               s=page.evaluate('window.__PIXEL_HUNTER__.snapshot()')
-              assert s['moving'] and s['x']>540 and s['drawCount']==56 and not errors, (s,errors)
+              assert s['moving'] and s['x']>start['x']+25 and s['drawCount']==56 and not errors, (s,errors)
               page.screenshot(path='site/pixel-game/http-preview.png')
               browser.close()
           PY
@@ -70,3 +77,4 @@ jobs:
             site/pixel-game/weather-*.png
             site/pixel-game/forest-spawn.png
             site/pixel-game/fog-*.png
+            site/pixel-game/v06-*.png

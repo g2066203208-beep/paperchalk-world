@@ -11,7 +11,7 @@ def data_url(name):
 def load_page(page):
     # Exercise the exact packaged HTML/JS/PNG bytes. Only substitute local image URLs
     # for data URLs to make the test runnable even in network-restricted environments.
-    html=re.sub(r'<script src="(?:world|weather|fog|game)\.js\?v=4"></script>','',(root/'index.html').read_text())
+    html=re.sub(r'<script src="(?:world|weather|fog|expedition|expedition-world|radio|game)\.js\?v=6"></script>','',(root/'index.html').read_text())
     html=re.sub(r'src="(assets/[^" ]+)"',lambda m:'src="'+data_url(m.group(1))+'"',html)
     paths=['assets/hunter_layers.png']+['assets/run_v2_layers_%02d.png'%i for i in range(20)]
     import json
@@ -21,6 +21,10 @@ def load_page(page):
     page.add_script_tag(content=(root/'world.js').read_text())
     page.add_script_tag(content=(root/'weather.js').read_text())
     page.add_script_tag(content=(root/'fog.js').read_text())
+    page.add_script_tag(content=(root/'expedition.js').read_text())
+    page.add_script_tag(content=(root/'expedition-world.js').read_text())
+    page.add_script_tag(content=(root/'radio.js').read_text())
+    page.evaluate('window.__PIXEL_SANDBOX__=true')
     page.add_script_tag(content=js)
     page.wait_for_function('window.__PIXEL_HUNTER__?.snapshot().ready && window.__PIXEL_HUNTER__.snapshot().drawCount===49')
     return lambda:page.evaluate('window.__PIXEL_HUNTER__.snapshot()')
