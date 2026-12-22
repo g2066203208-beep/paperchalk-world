@@ -1,0 +1,27 @@
+name: Frontier mouse and articulated arm QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/frontier/**'
+      - '.github/workflows/frontier-mouse-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install playwright Pillow
+      - run: python -m playwright install --with-deps chromium
+      - run: |
+          sed -i "s@executable_path='/usr/bin/chromium',@@g" site/frontier/test_browser.py
+          node --input-type=module --check < site/frontier/game.js
+          python site/frontier/test_browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frontier-mouse-arm-browser
+          path: site/frontier/*.png

@@ -5,7 +5,7 @@ import base64,io
 root=Path(__file__).resolve().parent
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage']);page=b.new_page(viewport={'width':960,'height':540},device_scale_factor=1)
- html=(root/'index.html').read_text().replace('<script type="module" src="./game.js"></script>','');js=(root/'game.js').read_text()
+ html=(root/'index.html').read_text().replace('<script type="module" src="./game.js?v=2"></script>','');js=(root/'game.js').read_text()
  for n in ('arena.png','rig.png'):js=js.replace('./'+n,'data:image/png;base64,'+base64.b64encode((root/n).read_bytes()).decode())
  js=js.replace("fetch('./rig.json').then(r=>{if(!r.ok)throw Error('角色骨骼数据加载失败');return r.json()})",'Promise.resolve('+ (root/'rig.json').read_text()+')')
  page.set_content(html);page.evaluate('(async()=>{'+js+'})()');page.wait_for_function('window.__FRONTIER__.snapshot().loaded')
