@@ -2,8 +2,8 @@
   {
     "viewport": "desktop",
     "passed": true,
-    "character": "马戏团团长",
-    "id": "wonder-circus/ringmaster.png",
+    "character": "封印监管者",
+    "id": "monster-hunters/05-seal-warden.png",
     "portraits": 35,
     "beforeCount": 0,
     "afterCount": 1,
@@ -12,8 +12,8 @@
   {
     "viewport": "portrait",
     "passed": true,
-    "character": "放贷主管",
-    "id": "demon-merchant/loan-director.webp",
+    "character": "催收主管",
+    "id": "demon-merchant/debt-collector.webp",
     "portraits": 35,
     "beforeCount": 0,
     "afterCount": 1,
@@ -22,8 +22,8 @@
   {
     "viewport": "landscape",
     "passed": true,
-    "character": "血族守卫",
-    "id": "crimson-vampires/crimson-guardian.png",
+    "character": "封印监管者",
+    "id": "monster-hunters/05-seal-warden.png",
     "portraits": 35,
     "beforeCount": 0,
     "afterCount": 1,
