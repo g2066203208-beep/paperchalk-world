@@ -11,7 +11,7 @@ def data_url(name):
 def load_page(page):
     # Exercise the exact packaged HTML/JS/PNG bytes. Only substitute local image URLs
     # for data URLs to make the test runnable even in network-restricted environments.
-    html=re.sub(r'<script src="(?:world|weather|game)\.js\?v=3"></script>','',(root/'index.html').read_text())
+    html=re.sub(r'<script src="(?:world|weather|fog|game)\.js\?v=4"></script>','',(root/'index.html').read_text())
     html=re.sub(r'src="(assets/[^" ]+)"',lambda m:'src="'+data_url(m.group(1))+'"',html)
     paths=['assets/hunter_layers.png']+['assets/run_v2_layers_%02d.png'%i for i in range(20)]
     import json
@@ -20,6 +20,7 @@ def load_page(page):
     page.evaluate('(x)=>{window.__testAssetURLs=x}',{n:data_url(n) for n in paths})
     page.add_script_tag(content=(root/'world.js').read_text())
     page.add_script_tag(content=(root/'weather.js').read_text())
+    page.add_script_tag(content=(root/'fog.js').read_text())
     page.add_script_tag(content=js)
     page.wait_for_function('window.__PIXEL_HUNTER__?.snapshot().ready && window.__PIXEL_HUNTER__.snapshot().drawCount===49')
     return lambda:page.evaluate('window.__PIXEL_HUNTER__.snapshot()')
@@ -56,5 +57,24 @@ with sync_playwright() as p:
     page.screenshot(path=str(root/'game-preview.png'));frames[0].save(root/'game-run.gif',save_all=True,append_images=frames[1:],duration=85,loop=0)
     page.locator('#inspect').click();page.locator('#cycle').click();page.wait_for_timeout(130);assert snap()['inspection'] and snap()['drawCount']==56
     phone=b.new_page(viewport={'width':844,'height':390},is_mobile=True,has_touch=True);ms=load_page(phone);r=phone.locator('#screen').bounding_box();phone.touchscreen.tap(r['x']+r['width']*.6,r['y']+r['height']*.7);phone.wait_for_timeout(600);print('mobile',r,ms());assert ms()['travel']>25
-    phone.screenshot(path=str(root/'game-mobile.png'));assert not errors,errors
+    phone.screenshot(path=str(root/'game-mobile.png'))
+    # Real fog UI, moving silhouettes, push back and recover, then fog-free ground.
+    page.locator('#inspect').click();page.locator('#reset').click()
+    page.locator('#weather').select_option('fog');page.locator('#daytime').select_option('6')
+    page.wait_for_function('window.__PIXEL_HUNTER__.snapshot().fog.activeCount>=28',timeout=20000)
+    page.wait_for_function('()=>{let s=window.__PIXEL_HUNTER__.snapshot();return s.fog.monsters.some(m=>Math.hypot(m.x-s.x,m.y-s.y)<67)}')
+    first=snap();assert first['fog']['allInFog'];page.screenshot(path=str(root/'fog-hunt.png'))
+    page.locator('#repel').click();page.wait_for_function('window.__PIXEL_HUNTER__.snapshot().fog.repelled>0')
+    struck=snap()['fog'];assert struck['stamina']<100 and struck['staggered']>0
+    ids=[m['id'] for m in struck['monsters'] if m['state']=='staggered'];page.screenshot(path=str(root/'fog-repel.png'))
+    page.evaluate('window.__PIXEL_HUNTER__.setPosition(500,225)')
+    page.wait_for_function('(ids)=>{const f=window.__PIXEL_HUNTER__.snapshot().fog;return f.returns>0&&f.monsters.some(m=>ids.includes(m.id)&&m.state==="hunting"&&m.stumbles>0)}',arg=ids,timeout=15000)
+    page.evaluate('window.__PIXEL_HUNTER__.setPosition(65,340)');page.wait_for_timeout(400);safe=snap()['fog'];assert safe['density']<.43 and safe['allInFog'];page.screenshot(path=str(root/'fog-boundary.png'))
+    page.wait_for_timeout(800);assert snap()['fog']['health']==safe['health']
+    page.evaluate('window.__PIXEL_HUNTER__.setWeather("clear")');page.wait_for_function('window.__PIXEL_HUNTER__.snapshot().fog.activeCount===0')
+    phone.locator('#reset').click();phone.locator('#weather').select_option('fog');phone.wait_for_function('window.__PIXEL_HUNTER__.snapshot().fog.activeCount>=28',timeout=20000)
+    phone.wait_for_function('()=>{let s=window.__PIXEL_HUNTER__.snapshot();return s.fog.monsters.some(m=>Math.hypot(m.x-s.x,m.y-s.y)<67)}')
+    phone.locator('#repel').tap();phone.wait_for_function('window.__PIXEL_HUNTER__.snapshot().fog.repelled>0');phone.screenshot(path=str(root/'fog-mobile.png'))
+    assert ms()['fog']['allInFog'];print('PASS fog desktop/touch: repulse, recovery same ID, safe outside fog, weather clears monsters')
+    assert not errors,errors
     b.close();print('PASS desktop: original 21 atlases, keyboard, pointer, idle/run, reset, inspection; mobile touch')

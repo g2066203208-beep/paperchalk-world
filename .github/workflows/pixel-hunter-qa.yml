@@ -21,6 +21,8 @@ jobs:
           node --check site/pixel-game/game.js
           node --check site/pixel-game/world.js
           node --check site/pixel-game/weather.js
+          node --check site/pixel-game/fog.js
+          node site/pixel-game/test_fog.cjs
           python - <<'PY'
           from pathlib import Path
           from PIL import Image
@@ -67,3 +69,4 @@ jobs:
             site/pixel-game/http-preview.png
             site/pixel-game/weather-*.png
             site/pixel-game/forest-spawn.png
+            site/pixel-game/fog-*.png

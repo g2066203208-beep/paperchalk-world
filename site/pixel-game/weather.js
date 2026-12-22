@@ -4,7 +4,7 @@
 const TAU=2*Math.PI, clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t;
 const hash=(x,y,z=0)=>{let n=Math.imul(x+193,374761393)^Math.imul(y+971,668265263)^Math.imul(z+37,2246822519);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967296;};
 const presets={clear:{cloud:.18,rain:0,fog:0,wind:.45},overcast:{cloud:.82,rain:0,fog:.12,wind:.8},rain:{cloud:.92,rain:.64,fog:.17,wind:1.25},storm:{cloud:1,rain:1,fog:.27,wind:1.9},fog:{cloud:.5,rain:0,fog:.65,wind:.18}};
-const names={auto:'自然变化',clear:'晴天',overcast:'阴天',rain:'雨天',storm:'雷雨',fog:'晨雾'};
+const names={auto:'自然变化',clear:'晴天',overcast:'阴天',rain:'雨天',storm:'雷雨',fog:'浓雾'};
 function create(width,height){let elapsed=0,hour=9.5,mode='auto',actual='clear',state={...presets.clear},cloudX=0,cloudY=0,flash=0,manualTime=false,lastFlash=-1;
  const sprites=[],shadows=[];for(let n=0;n<5;n++){
   const w=76+n*10,d=43+n*4,h=18+n*2,c=document.createElement('canvas');c.width=w+4;c.height=Math.ceil(d*.43+h*.9)+6;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
