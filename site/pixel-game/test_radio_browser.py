@@ -5,11 +5,11 @@ import base64,re,mimetypes,os
 root=Path(__file__).resolve().parent
 
 def load(page):
-    html=re.sub(r'<script src="(?:world|weather|fog|expedition|expedition-world|radio|game)\.js\?v=6"></script>','',(root/'index.html').read_text())
+    html=re.sub(r'<script src="(?:world|weather|fog|architecture|expedition|population|expedition-world|radio|game)\.js\?v=7"></script>','',(root/'index.html').read_text())
     def data(n): return 'data:'+mimetypes.guess_type(n)[0]+';base64,'+base64.b64encode((root/n).read_bytes()).decode()
     html=re.sub(r'src="(assets/[^" ]+)"',lambda m:'src="'+data(m.group(1))+'"',html)
     page.set_content(html);page.evaluate('(a)=>window.__testAssetURLs=a',{n:data(n) for n in ['assets/hunter_layers.png']+['assets/run_v2_layers_%02d.png'%i for i in range(20)]})
-    for n in ['world.js','weather.js','fog.js','expedition.js','expedition-world.js','radio.js','game.js']:
+    for n in ['world.js','weather.js','fog.js','architecture.js','expedition.js','population.js','expedition-world.js','radio.js','game.js']:
         js=(root/n).read_text().replace('im.src=path','im.src=window.__testAssetURLs[path]||path').replace('crypto.getRandomValues(new Uint32Array(1))[0]','1647320') if n=='game.js' else (root/n).read_text()
         page.add_script_tag(content=js)
     page.wait_for_function('window.__PIXEL_HUNTER__?.snapshot().ready',timeout=45000)
@@ -19,7 +19,7 @@ with sync_playwright() as p:
     opts={'args':['--no-sandbox']}
     if os.path.exists('/usr/bin/chromium'):opts['executable_path']='/usr/bin/chromium'
     b=p.chromium.launch(**opts);page=b.new_page(viewport={'width':1100,'height':720});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-    snap=load(page);assert snap()['expedition']['stage']==1 and snap()['scene']['dimensions']==[1200,2160];assert snap()['radio']['stage']==0
+    snap=load(page);assert snap()['expedition']['stage']==1 and snap()['scene']['dimensions']==[1680,2880];assert snap()['radio']['stage']==0
     page.locator('#radio-open').click();page.locator('[data-tx=contact]').click();page.wait_for_function('window.__PIXEL_HUNTER__.snapshot().radio.reported>=1');s=snap();assert all('truth' not in a for a in s['radio']['reports']);assert page.locator('#radio-log .radio-msg').count()>=2
     page.screenshot(path=str(root/'v06-contact.png'))
     page.locator('#radio-close').click();page.locator('#map-open').click();page.screenshot(path=str(root/'v06-map.png'));page.locator('#map-close').click()

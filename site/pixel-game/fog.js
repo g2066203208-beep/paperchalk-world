@@ -32,6 +32,7 @@ function createSimulation(w,h,blocked,options={}){
   }
   if(best){let mx=best[0]-m.x,my=best[1]-m.y,target=Math.atan2(-mx,-my/.43);m.angle+=Math.atan2(Math.sin(target-m.angle),Math.cos(target-m.angle))*Math.min(1,dt*8);m.x=best[0];m.y=best[1];m.phase+=Math.hypot(mx,my)*.15;return true;}return false;
  }
+ function repelAt(p,range=42,limit=3){if(!active)return 0;let hits=0;for(const m of monsters.filter(m=>m.active&&m.state==='hunting'&&Math.hypot(m.x-p.x,m.y-p.y)<=range).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,limit)){let dx=m.x-p.x,dy=m.y-p.y,d=Math.hypot(dx,dy)||1;m.knockX=dx/d*140;m.knockY=dy/d*140;m.disguised=false;m.revealed=true;m.revealUntil=t+10;m.tired=3+hash(m.id,m.stumbles)*1.6;m.state='staggered';m.stumbles++;repelled++;hits++;}return hits;}
  function attack(p){
   if(!active||defeated||attackCD>0||stamina<COST)return false;
   stamina-=COST;attackCD=.55;recoverDelay=1.05;attackFx=.22;shots++;
@@ -42,12 +43,12 @@ function createSimulation(w,h,blocked,options={}){
   }return true;
  }
  function tick(dt,env,p,paused=false){
-  if(paused)return;dt=clamp(dt,0,.1);t+=dt;const nextRegion=options.zoneHeight?Math.max(0,Math.min(2,Math.floor(p.y/options.zoneHeight))):0;if(nextRegion!==region){region=nextRegion;spawnClock=0;for(const m of monsters)if(m.active)sleep(m);}strength=clamp((env.fog-.27)/.38);active=strength>.08;
+  if(paused)return;dt=clamp(dt,0,.1);t+=dt;const nextRegion=options.zoneHeight?Math.max(0,Math.min(2,Math.floor(p.y/options.zoneHeight))):0;if(nextRegion!==region){region=nextRegion;if(!options.globalPopulation){spawnClock=0;for(const m of monsters)if(m.active)sleep(m);}}strength=clamp((env.fog-.27)/.38);active=strength>.08;
   attackCD=Math.max(0,attackCD-dt);damageCD=Math.max(0,damageCD-dt);recoverDelay=Math.max(0,recoverDelay-dt);attackFx=Math.max(0,attackFx-dt);hitFx=Math.max(0,hitFx-dt);
   if(recoverDelay===0&&!defeated)stamina=Math.min(100,stamina+dt*11);
   for(const m of monsters){if(m.active&&!inFog(m.x,m.y))sleep(m);m.wait=Math.max(0,m.wait-dt);}
   if(!active){spawnClock=0;for(const m of monsters)if(m.active)sleep(m);return;}
-  if(strength>.55){spawnClock+=dt;const limit=options.zoneHeight?[20,34,48][region]:MAX,first=options.zoneHeight?[16,26,38][region]:FIRST,target=Math.min(limit,first+Math.floor(spawnClock/2.8));let count=monsters.filter(m=>m.active).length;for(let m of monsters){if(count>=target)break;if(!m.active&&m.wait<=0&&spawn(m,p))count++;}}
+  if(strength>.55){spawnClock+=dt;const limit=options.globalPopulation?MAX:options.zoneHeight?[20,34,48][region]:MAX,first=options.globalPopulation?FIRST:options.zoneHeight?[16,26,38][region]:FIRST,target=Math.min(limit,first+Math.floor(spawnClock/2.8));let count=monsters.filter(m=>m.active).length;const anchors=options.globalPopulation?[p,...(options.targets?.()||[])].filter(s=>inFog(s.x,s.y)):[p];for(let m of monsters){if(count>=target||!anchors.length)break;if(!m.active&&m.wait<=0&&spawn(m,anchors[(m.id-1)%anchors.length]))count++;}}
   const playerInFog=inFog(p.x,p.y);let close=0;const companions=options.targets?options.targets().filter(s=>inFog(s.x,s.y)):[],npcHits=new Map();
   for(const m of monsters){if(!m.active)continue;let target=companions.reduce((best,s)=>Math.hypot(s.x-m.x,s.y-m.y)<Math.hypot(best.x-m.x,best.y-m.y)?s:best,p);const evolution=options.evolution?.()||0,signal=options.signal?.();if(evolution>=1&&signal&&inFog(signal.x,signal.y)&&Math.hypot(target.x-m.x,target.y-m.y)>65&&m.id%3===0)target=signal;const dx=target.x-m.x,dy=target.y-m.y,d=Math.hypot(dx,dy);if(m.revealed&&t>(m.revealUntil||0)&&d>95)m.revealed=false;if(evolution>=3&&m.id%5===0&&m.state==='hunting'&&!m.revealed&&d>45){m.disguised=true;m.radioUsed=true;}if(d<33){m.disguised=false;m.revealed=true;m.revealUntil=t+10;}
    if(m.state==='staggered'){
@@ -65,7 +66,7 @@ function createSimulation(w,h,blocked,options={}){
  }
  function reset(){t=0;region=0;strength=0;active=false;stamina=health=100;attackCD=damageCD=recoverDelay=spawnClock=attackFx=hitFx=shots=repelled=returns=contacts=0;defeated=false;for(const m of monsters)Object.assign(m,{active:false,state:'dormant',wait:0,tired:0,knockX:0,knockY:0,spawns:0,stumbles:0,disguised:false,revealed:false,radioUsed:false,carryFood:false,scavenged:false});}
  function snapshot(p){const live=monsters.filter(m=>m.active);return {active,strength,density:density(p.x,p.y),health,stamina,attackCD,attackFx,hitFx,defeated,activeCount:live.length,visibleCount:live.filter(m=>Math.hypot(m.x-p.x,m.y-p.y)<225).length,staggered:live.filter(m=>m.state==='staggered').length,recovering:live.filter(m=>m.state==='recovering').length,repelled,returns,shots,contacts,allInFog:live.every(m=>inFog(m.x,m.y)),time:t,monsters:live.map(m=>({id:m.id,x:m.x,y:m.y,state:m.state,stumbles:m.stumbles,disguised:!!m.disguised,radioUsed:!!m.radioUsed,carryFood:!!m.carryFood}))};}
- return {tick,reset,attack,snapshot,density,inFog,monsters,get strength(){return strength},get active(){return active},get defeated(){return defeated},get time(){return t}};
+ return {tick,reset,attack,repelAt,snapshot,density,inFog,monsters,get strength(){return strength},get active(){return active},get defeated(){return defeated},get time(){return t}};
 }
 // Volume geometry for three unsettling silhouettes. Every sample is an actual horizontal
 // slice, sharing the world's 0.43 depth and 0.9 height projection. Only their black shapes are shown.

@@ -11,7 +11,7 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - run: python -m pip install Pillow numpy playwright
@@ -28,6 +28,9 @@ jobs:
           node --check site/pixel-game/radio.js
           node site/pixel-game/test_expedition.cjs
           node site/pixel-game/test_radio.cjs
+          node --check site/pixel-game/architecture.js
+          node --check site/pixel-game/population.js
+          node site/pixel-game/test_v07.cjs
           python - <<'PY'
           from pathlib import Path
           from PIL import Image
@@ -44,6 +47,7 @@ jobs:
           PY
       - run: python site/pixel-game/test_browser.py
       - run: python site/pixel-game/test_radio_browser.py
+      - run: python site/pixel-game/test_v07_browser.py
       - name: Real HTTP startup and interaction
         run: |
           python -m http.server 8132 --bind 127.0.0.1 --directory site >/tmp/pixel-http.log 2>&1 &
@@ -78,3 +82,4 @@ jobs:
             site/pixel-game/forest-spawn.png
             site/pixel-game/fog-*.png
             site/pixel-game/v06-*.png
+            site/pixel-game/v07-*.png
