@@ -11,7 +11,7 @@ def data_url(name):
 def load_page(page):
     # Exercise the exact packaged HTML/JS/PNG bytes. Only substitute local image URLs
     # for data URLs to make the test runnable even in network-restricted environments.
-    html=(root/'index.html').read_text().replace('<script src="world.js?v=2"></script>','').replace('<script src="game.js?v=2"></script>','')
+    html=re.sub(r'<script src="(?:world|weather|game)\.js\?v=3"></script>','',(root/'index.html').read_text())
     html=re.sub(r'src="(assets/[^" ]+)"',lambda m:'src="'+data_url(m.group(1))+'"',html)
     paths=['assets/hunter_layers.png']+['assets/run_v2_layers_%02d.png'%i for i in range(20)]
     import json
@@ -19,6 +19,7 @@ def load_page(page):
     page.set_content(html)
     page.evaluate('(x)=>{window.__testAssetURLs=x}',{n:data_url(n) for n in paths})
     page.add_script_tag(content=(root/'world.js').read_text())
+    page.add_script_tag(content=(root/'weather.js').read_text())
     page.add_script_tag(content=js)
     page.wait_for_function('window.__PIXEL_HUNTER__?.snapshot().ready && window.__PIXEL_HUNTER__.snapshot().drawCount===49')
     return lambda:page.evaluate('window.__PIXEL_HUNTER__.snapshot()')
@@ -28,9 +29,24 @@ with sync_playwright() as p:
     if os.path.exists('/usr/bin/chromium'): options['executable_path']='/usr/bin/chromium'
     b=p.chromium.launch(**options)
     page=b.new_page(viewport={'width':1100,'height':720}); errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-    snap=load_page(page);print('idle',snap());assert snap()['assets']==21; assert snap()['scene']['types']>=20 and snap()['scene']['objects']>150 and snap()['visibleProps']>20
+    snap=load_page(page);print('idle',snap());assert snap()['assets']==21; assert snap()['scene']['types']>=35 and snap()['scene']['objects']>150 and snap()['visibleProps']>20
     proof=page.evaluate('''()=>{const w=world, m=w.models; const river=y=>770+Math.sin(y/83)*24; const ctx={drawImage(){},fillRect(){}};let called=0;w.render(ctx,{x:0,y:0},1000,680,{y:340},()=>{called++});return {allModelsOccupied:Object.values(m).every(a=>a.count>0&&a.h>1),cabin:w.blocked(357,291),water:w.blocked(river(300),300),bridge:!w.blocked(river(440),440),drawOnce:called===1}}''');assert all(proof.values()),proof;print('PASS scene voxel occupancy, cabin/river collisions, bridge and ordered player draw',proof)
     page.screenshot(path=str(root/'forest-spawn.png'))
+    base=snap();page.wait_for_timeout(350);after=snap();assert after['water']['flowOffset']>base['water']['flowOffset'] and after['weather']['cloudX']>base['weather']['cloudX']
+    assert base['scene']['treeVariants']>=9 and base['weather']['cloudModels']==5
+    for mode,hour in [('clear',12),('overcast',12),('rain',16),('storm',23),('fog',6)]:
+        page.evaluate('([m,h])=>{window.__PIXEL_HUNTER__.setWeather(m);window.__PIXEL_HUNTER__.setHour(h);window.__PIXEL_HUNTER__.setPosition(590,435)}',[mode,hour]);page.wait_for_timeout(650 if mode in ('rain','storm') else 180)
+        s=snap();assert s['weather']['weather']==mode and abs(s['weather']['hour']-hour)<.001
+        if mode in ('rain','storm'):assert s['weather']['rain']>.5 and s['water']['wetness']>.2
+        page.screenshot(path=str(root/f'weather-{mode}.png'))
+    # Test the actual public controls and visual (not merely state) change.
+    from PIL import ImageChops, ImageStat
+    clear=Image.open(root/'weather-clear.png').convert('RGB');night=Image.open(root/'weather-storm.png').convert('RGB')
+    assert sum(ImageStat.Stat(ImageChops.difference(clear,night)).mean)>40
+    page.locator('#weather').select_option('rain');page.locator('#daytime').select_option('23');page.wait_for_timeout(250);assert snap()['weather']['mode']=='rain' and snap()['weather']['hour']==23
+    assert page.evaluate('()=>{let r=770+Math.sin(440/83)*24;return Array.from({length:51},(_,i)=>r-25+i).every(x=>!world.blocked(x,440))}')
+    page.evaluate('()=>{window.__PIXEL_HUNTER__.setWeather("clear");window.__PIXEL_HUNTER__.setHour(12);window.__PIXEL_HUNTER__.setPosition(500,340)}');page.wait_for_timeout(100)
+    print('PASS flowing water, 5 weather modes, day/night, cloud drift and unchanged movement')
     page.keyboard.down('d');page.wait_for_timeout(700);s=snap();print('run',s);assert s['x']>540 and s['moving'] and s['drawCount']==56
     frames=[]
     for i in range(16):

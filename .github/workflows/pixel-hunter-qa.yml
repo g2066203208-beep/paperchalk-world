@@ -19,6 +19,8 @@ jobs:
       - name: Verify original RGBA atlas digest and code
         run: |
           node --check site/pixel-game/game.js
+          node --check site/pixel-game/world.js
+          node --check site/pixel-game/weather.js
           python - <<'PY'
           from pathlib import Path
           from PIL import Image
@@ -63,3 +65,5 @@ jobs:
             site/pixel-game/game-mobile.png
             site/pixel-game/game-run.gif
             site/pixel-game/http-preview.png
+            site/pixel-game/weather-*.png
+            site/pixel-game/forest-spawn.png
