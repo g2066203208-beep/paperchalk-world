@@ -11,13 +11,14 @@ def data_url(name):
 def load_page(page):
     # Exercise the exact packaged HTML/JS/PNG bytes. Only substitute local image URLs
     # for data URLs to make the test runnable even in network-restricted environments.
-    html=(root/'index.html').read_text().replace('<script src="game.js"></script>','')
+    html=(root/'index.html').read_text().replace('<script src="world.js?v=2"></script>','').replace('<script src="game.js?v=2"></script>','')
     html=re.sub(r'src="(assets/[^" ]+)"',lambda m:'src="'+data_url(m.group(1))+'"',html)
     paths=['assets/hunter_layers.png']+['assets/run_v2_layers_%02d.png'%i for i in range(20)]
     import json
     js=(root/'game.js').read_text().replace('im.src=path','im.src=window.__testAssetURLs[path]||path')
     page.set_content(html)
     page.evaluate('(x)=>{window.__testAssetURLs=x}',{n:data_url(n) for n in paths})
+    page.add_script_tag(content=(root/'world.js').read_text())
     page.add_script_tag(content=js)
     page.wait_for_function('window.__PIXEL_HUNTER__?.snapshot().ready && window.__PIXEL_HUNTER__.snapshot().drawCount===49')
     return lambda:page.evaluate('window.__PIXEL_HUNTER__.snapshot()')
@@ -27,7 +28,9 @@ with sync_playwright() as p:
     if os.path.exists('/usr/bin/chromium'): options['executable_path']='/usr/bin/chromium'
     b=p.chromium.launch(**options)
     page=b.new_page(viewport={'width':1100,'height':720}); errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-    snap=load_page(page);print('idle',snap());assert snap()['assets']==21
+    snap=load_page(page);print('idle',snap());assert snap()['assets']==21; assert snap()['scene']['types']>=20 and snap()['scene']['objects']>150 and snap()['visibleProps']>20
+    proof=page.evaluate('''()=>{const w=world, m=w.models; const river=y=>770+Math.sin(y/83)*24; const ctx={drawImage(){},fillRect(){}};let called=0;w.render(ctx,{x:0,y:0},1000,680,{y:340},()=>{called++});return {allModelsOccupied:Object.values(m).every(a=>a.count>0&&a.h>1),cabin:w.blocked(357,291),water:w.blocked(river(300),300),bridge:!w.blocked(river(440),440),drawOnce:called===1}}''');assert all(proof.values()),proof;print('PASS scene voxel occupancy, cabin/river collisions, bridge and ordered player draw',proof)
+    page.screenshot(path=str(root/'forest-spawn.png'))
     page.keyboard.down('d');page.wait_for_timeout(700);s=snap();print('run',s);assert s['x']>540 and s['moving'] and s['drawCount']==56
     frames=[]
     for i in range(16):
