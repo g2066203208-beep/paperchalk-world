@@ -49,7 +49,7 @@ function pose(){
   if(grip){const outward=unit([side*Math.max(.64,Math.abs(facing[0])),facing[1]*.66],[side,0]);reach=add(sh,mul(outward,91-p.recoil*14));reach[1]-=p.recoil*4;}
   else reach=add(sh,[side*(16+s*m*9),84-Math.abs(s)*m*8]);
   const arm=twoBone(sh,reach,side),to=sub(target,arm.wrist),d=mag(to);
-  arm.grip=grip;arm.rotation=grip?(d>23?ang(to)-Math.asin(13/d):ang(facing)):ang(sub(arm.wrist,arm.elbow));
+  arm.grip=grip;arm.rotation=grip?(d>23?ang(to)+Math.asin(13/d):ang(facing)):ang(sub(arm.wrist,arm.elbow));
   arm.palm=add(arm.wrist,rot([12,0],arm.rotation));arm.thumb=add(arm.wrist,rot([8,-7],arm.rotation));
   if(grip){arm.muzzle=add(arm.wrist,rot([93,-13],arm.rotation));arm.dir=rot([1,0],arm.rotation)}
   return arm;

@@ -17,11 +17,17 @@ jobs:
       - run: python -m pip install playwright Pillow
       - run: python -m playwright install --with-deps chromium
       - run: |
-          sed -i "s@executable_path='/usr/bin/chromium',@@g" site/frontier/test_browser.py
+          sed -i "s@executable_path='/usr/bin/chromium',@@g" site/frontier/test_browser.py site/frontier/capture.py
           node --input-type=module --check < site/frontier/game.js
           python site/frontier/test_browser.py
+          python site/frontier/capture.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: frontier-mouse-arm-browser
-          path: site/frontier/*.png
+          path: |
+            site/frontier/aim-fire.png
+            site/frontier/mouse-arm.gif
+            site/frontier/pose-*.png
+            site/frontier/desktop.png
+            site/frontier/mobile.png
