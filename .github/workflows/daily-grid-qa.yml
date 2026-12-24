@@ -1,0 +1,33 @@
+name: Daily Grid independent QA
+on:
+  pull_request:
+    paths:
+      - 'site/daily-grid/**'
+      - 'tests/daily-grid-*.mjs'
+      - '.github/workflows/daily-grid-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            site/daily-grid
+            tests
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/daily-grid-unit.mjs
+      - run: npm install --no-audit --no-fund --no-save --no-package-lock playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/daily-grid-browser.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daily-grid-verified-browser
+          path: artifacts/daily-grid/
+          retention-days: 14

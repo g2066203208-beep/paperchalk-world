@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import fs from 'node:fs/promises';
+import {chromium} from 'playwright';
+const root=new URL('../site/daily-grid/',import.meta.url);
+const files={'/':'index.html','/index.html':'index.html','/app.js':'app.js','/style.css':'style.css'};
+const types={'index.html':'text/html; charset=utf-8','app.js':'text/javascript; charset=utf-8','style.css':'text/css; charset=utf-8'};
+const server=http.createServer(async(req,res)=>{const path=new URL(req.url,'http://localhost').pathname,f=files[path];if(!f){res.writeHead(404).end();return}try{res.writeHead(200,{'Content-Type':types[f],'X-Content-Type-Options':'nosniff'});res.end(await fs.readFile(new URL(f,root)))}catch{res.writeHead(500).end()}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port+'/';
+let b;try{b=await chromium.launch({headless:true});await fs.mkdir('artifacts/daily-grid',{recursive:true});for(const [width,height,name] of [[1280,900,'desktop'],[390,844,'mobile'],[320,700,'small-mobile']]){
+const ctx=await b.newContext({viewport:{width,height},isMobile:name!=='desktop',hasTouch:name!=='desktop',permissions:['clipboard-read','clipboard-write']});const page=await ctx.newPage(),errors=[],requests=[];page.on('pageerror',e=>errors.push(String(e)));page.on('request',r=>requests.push(r.url()));await page.goto(url);await page.locator('#grid button').last().waitFor();
+assert.equal(await page.locator('#grid button').count(),49);assert.equal(await page.locator('.station').count(),3);assert.equal(await page.locator('#archive option').count(),30);assert.equal(await page.locator('#share').isDisabled(),true);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await page.screenshot({path:'artifacts/daily-grid/'+name+'.png',fullPage:true});
+await page.locator('.land').first().click();assert.ok(Number(await page.locator('#cost').innerText())>0);await page.locator('#undo').click();assert.equal(await page.locator('#cost').innerText(),'0');
+const cells=await page.evaluate(()=>[...g.best.cells].filter(i=>!g.t.includes(i)));for(const i of cells)await page.locator('#grid button').nth(i).click();
+assert.equal(await page.locator('#badge').innerText(),'最优');assert.equal(await page.locator('#cost').innerText(),await page.locator('#goal').innerText());await page.locator('#share').click();await page.waitForFunction(()=>document.getElementById('msg').textContent.includes('成绩已复制')||!document.getElementById('sharebox').hidden);if(await page.locator('#sharebox').isVisible())assert.match(await page.locator('#sharetext').inputValue(),/连城 DAILY/);else assert.match(await page.evaluate(()=>navigator.clipboard.readText()),/连城 DAILY/);
+await page.screenshot({path:'artifacts/daily-grid/'+name+'-solved.png',fullPage:true});await page.locator('#reset').click();assert.equal(await page.locator('#cost').innerText(),'0');await page.locator('#hint').click();assert.equal(await page.locator('#badge').innerText(),'参考答案');assert.equal(await page.locator('#share').isDisabled(),true);assert.equal(await page.locator('#grid button:enabled').count(),0);await page.locator('#archive').selectOption({index:1});assert.equal(await page.locator('#cost').innerText(),'0');await page.reload();assert.equal(await page.locator('#archive').evaluate(e=>e.selectedIndex),1);assert.deepEqual(errors,[]);assert.ok(requests.every(r=>r.startsWith(url)));await ctx.close();console.log('PASS '+name);
+}}finally{if(b)await b.close();server.close()}
