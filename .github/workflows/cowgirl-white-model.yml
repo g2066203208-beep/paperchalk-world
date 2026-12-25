@@ -1,0 +1,69 @@
+name: Cowgirl White Model - Native Blender QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'projects/cowgirl-white-v01/build_mesh.py'
+      - 'projects/cowgirl-white-v01/blender_scene.py'
+      - '.github/workflows/cowgirl-white-model.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: cowgirl-white-model
+  cancel-in-progress: false
+jobs:
+  model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construct and audit editable quad meshes
+        run: python3 projects/cowgirl-white-v01/build_mesh.py
+      - name: Install native Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender
+          blender --version
+      - name: Native Blender construction and actual CPU render
+        run: blender -b --factory-startup --python-exit-code 1 --python projects/cowgirl-white-v01/blender_scene.py
+      - name: Verify native and portable exports
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, struct
+          p=Path('projects/cowgirl-white-v01')
+          a=json.loads((p/'audit.json').read_text())
+          assert a['triangles']==886 and a['textures']==0 and a['uv_layers']==0
+          assert all(o['boundary_edges']==0 and o['components']==1 for o in a['objects'])
+          assert (p/'cowgirl_white.blend').read_bytes()[:7]==b'BLENDER'
+          data=(p/'cowgirl_white.glb').read_bytes()
+          assert data[:4]==b'glTF'
+          n=struct.unpack_from('<I',data,12)[0]
+          doc=json.loads(data[20:20+n])
+          assert not doc.get('textures') and not doc.get('images')
+          assert len(doc['materials'])==1 and len(doc['meshes'])==5
+          for view in ['three_quarter','front','side','back','wire','body']:
+              assert (p/f'blender_{view}.png').stat().st_size>10000
+          print('PASS native .blend, GLB 2.0, editable OBJ, 886 triangles, zero textures and six actual renders')
+          PY
+      - name: Archive scoped model outputs without replacing game assets
+        run: |
+          dest=site/card-battle/lowpoly-studio/cowgirl-white-v01
+          mkdir -p "$dest"
+          cp projects/cowgirl-white-v01/{mesh.json,audit.json,cowgirl_white.obj,cowgirl_white.mtl,cowgirl_white.glb,cowgirl_white.blend,blender_*.png} "$dest/"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$dest"
+          if ! git diff --cached --quiet; then
+            git commit -m 'Archive verified cowgirl white model and native Blender renders [skip ci]'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cowgirl-white-model-native
+          path: |
+            projects/cowgirl-white-v01/
+          retention-days: 30
