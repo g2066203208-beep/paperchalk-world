@@ -18,7 +18,8 @@ for m in json.loads((P/'mesh.json').read_text())['meshes']:
     bm=bmesh.new();bm.from_mesh(mesh);assert all(e.is_manifold for e in bm.edges);bm.free()
     assert not mesh.uv_layers and not mesh.color_attributes
     obj['purpose']='Minimal silhouette blockout, editable quads, not rigged'
-scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.device='CPU';scene.cycles.samples=24;scene.cycles.use_denoising=True
+scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.device='CPU';scene.cycles.samples=48;scene.cycles.use_denoising=False
+# Ubuntu's Blender may be compiled without OpenImageDenoiser. Raw CPU samples only.
 scene.render.resolution_x=1024;scene.render.resolution_y=1024;scene.render.resolution_percentage=100
 scene.render.image_settings.file_format='PNG';scene.render.film_transparent=False
 scene.world.color=(.18,.18,.18)
